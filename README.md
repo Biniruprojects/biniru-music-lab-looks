@@ -18,9 +18,11 @@ JavaScript, nothing that can read or send your files. The format: [LOOK-FORMAT.m
 1. Make it: in the studio, **Make a look with AI…** gives a prompt for ChatGPT or Claude, which make the zip for you.
    Or write it yourself ([LOOK-FORMAT.md](https://github.com/Biniruprojects/biniru-music-lab/blob/main/docs/LOOK-FORMAT.md)).
 2. Add it to your studio and try it on a few songs.
-3. In the studio, choose your look and click **Share with the community…**: it saves the zip and opens the form here,
-   with the name, your name and the licence already filled in. Drag the zip into the form and click **Submit**.
-   (You can also open the form yourself: **Issues › New issue › Share a look**. You need a free GitHub account.)
+3. In the studio, choose your look, click **Share with the community…**, then **Save the zip and open GitHub**: the
+   zip goes to your Downloads folder and the form opens here, with the name, your name and the licence already filled
+   in. Drag the zip into the form and click **Create**. (You can also open the form yourself: **Issues › New issue ›
+   Share a look**. You need a free GitHub account. What you send is public: the look, your GitHub name and the maker's
+   name.)
 4. A check runs at once: the same check as **Add a look…** in the studio. Something wrong? It says what, in a comment.
    Made with AI? Paste that comment into the assistant, ask for a new zip, edit the issue and drag the new zip in.
 5. When it passes, it becomes a pull request, and a person looks at it. Once that is merged, your look is in the
