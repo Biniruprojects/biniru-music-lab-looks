@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "name": "Paper Dahlia",
+  "author": "Biniru Projects",
+  "license": "MIT",
+  "version": "1.0",
+  "note": "A folded paper flower in amber, copper and red opens around the words and glows with the beat",
+  "palettes": {
+    "verse": ["#2b0f0d", "#8a3218", "#ffeed3", "#f2a03d"],
+    "chorus": ["#3a0b0e", "#c4321d", "#fff4de", "#ffba4a"]
+  },
+  "palette_by_style": [
+    {
+      "match": ["acoustic", "folk", "country", "singer-songwriter"],
+      "verse": ["#2a160c", "#8f4a22", "#fff0d6", "#e9ab52"],
+      "chorus": ["#34140b", "#b5512a", "#fff5e2", "#ffc062"]
+    },
+    {
+      "match": ["trance", "goa", "techno", "house", "drum and bass"],
+      "verse": ["#2c0810", "#a3241c", "#ffeeda", "#ff9430"],
+      "chorus": ["#3d0711", "#dc3018", "#fff5e4", "#ffb52e"]
+    }
+  ],
+  "palette_change": "glide",
+  "bitrate": "normal",
+  "layers": [
+    { "type": "background", "shader": "dahlia.glsl" },
+    { "type": "particles", "count": 6000, "trail": 0.2, "size": 0.8, "dust": 0.5, "flow": 0.4, "burst": 0.5, "ring": false },
+    {
+      "type": "typography",
+      "style": "lines",
+      "font": "playfair",
+      "upper": false,
+      "size": 1.0,
+      "chorus_scale": 1.12,
+      "position": "center",
+      "enter": "rise",
+      "shadow": 0.45,
+      "fill": "flat",
+      "upcoming": { "color": 2, "alpha": 0.6, "glow": 0.0, "scale": 1.0 },
+      "sung": { "color": 2, "alpha": 1.0, "glow": 0.0, "scale": 1.0 },
+      "active": { "color": 3, "alpha": 1.0, "glow": 0.4, "scale": 1.14, "hold": 1.04 }
+    },
+    { "type": "camera", "punch": 0.2, "breath": 0.2, "sway": 0.35, "tilt": 0, "tilt3d": 0.15 },
+    { "type": "post", "shader": "paper-print.glsl", "amount": 0.6 }
+  ]
+}

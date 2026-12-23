@@ -1,0 +1,36 @@
+# After a look is accepted (merged into main): the zips in dist/ and index.json, the list Biniru Music Lab and the
+# website read. Every look is checked again; the zips always come out the same, so their sha256 stays true.
+name: Publish the list
+
+on:
+  push:
+    branches: [main]
+    paths: ["looks/**", "tools/**"]
+  workflow_dispatch:
+
+env:
+  MUSICLAB_REF: v1.1.1
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Biniru Music Lab (for its check)
+        run: git clone --depth 1 --branch "$MUSICLAB_REF" https://github.com/Biniruprojects/biniru-music-lab studio
+      - name: dist/ and index.json
+        run: python tools/build_index.py --studio studio
+      - name: Save them
+        run: |
+          git add dist index.json
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "The list: index.json and dist/"
+          git push

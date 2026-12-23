@@ -1,0 +1,28 @@
+name: Report a look
+description: A community look is copied, hurtful, uses a brand, or does not work.
+title: "Report: "
+labels: ["report"]
+body:
+  - type: input
+    id: look
+    attributes:
+      label: Which look (its name or folder name)
+    validations:
+      required: true
+  - type: dropdown
+    id: why
+    attributes:
+      label: What is wrong
+      options:
+        - It is copied from someone else's work
+        - It uses a brand, a logo or a real person
+        - It is hurtful or not suitable
+        - It does not work in the studio
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Tell us more
+      description: For a copy, a link to the original helps. For a look that does not work, the studio's message.

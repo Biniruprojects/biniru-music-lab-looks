@@ -1,0 +1,68 @@
+# Every look that comes in is checked with Biniru Music Lab's own check (its app/looks.py, standard library only, runs
+# no shader). From the form: a good look becomes a pull request, a refused one gets a comment that says why. From a pull
+# request: the check passes or fails. The check always runs from the main branch of this repository, never from the
+# submission itself, and nothing in a submission is ever run.
+name: Check a look
+
+on:
+  issues:
+    types: [opened, edited]
+  pull_request:
+    paths: ["looks/**"]
+
+env:
+  MUSICLAB_REF: v1.1.1  # the version of Biniru Music Lab whose check decides
+
+jobs:
+  form:
+    if: github.event_name == 'issues' && contains(github.event.issue.labels.*.name, 'look')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    concurrency:
+      group: look-form-${{ github.event.issue.number }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Biniru Music Lab (for its check)
+        run: git clone --depth 1 --branch "$MUSICLAB_REF" https://github.com/Biniruprojects/biniru-music-lab studio
+      - name: Check the zip, then a pull request or a comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          SUBMITTER: ${{ github.event.issue.user.login }}
+        run: python tools/submission.py --issue "$ISSUE" --submitter "$SUBMITTER" --studio studio
+
+  pull-request:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: The tools, from main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: base
+      - name: The pull request (only read)
+        uses: actions/checkout@v4
+        with:
+          path: pr
+      - name: Biniru Music Lab (for its check)
+        run: git clone --depth 1 --branch "$MUSICLAB_REF" https://github.com/Biniruprojects/biniru-music-lab studio
+      - name: Only looks/ may change
+        run: |
+          cd pr
+          git fetch --depth 1 origin main
+          changed="$(git diff --name-only origin/main HEAD)"
+          echo "$changed"
+          if echo "$changed" | grep -v '^looks/' ; then echo "A look pull request may only change looks/."; exit 1; fi
+      - name: Check every changed look
+        run: |
+          cd pr
+          folders="$(git diff --name-only origin/main HEAD | cut -d/ -f1-2 | sort -u)"
+          for f in $folders; do [ -d "$f" ] && set -- "$@" "$f"; done
+          [ "$#" -eq 0 ] && { echo "No look folder left (a removed look)."; exit 0; }
+          python ../base/tools/check_look.py --studio ../studio "$@"

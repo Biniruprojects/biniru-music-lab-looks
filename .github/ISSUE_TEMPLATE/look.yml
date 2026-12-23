@@ -1,0 +1,69 @@
+name: Share a look
+description: Send a look for Biniru Music Lab's lyric videos to the community gallery.
+title: "Look: "
+labels: ["look"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for sharing! In Biniru Music Lab, **Share with the community…** fills in most of this form for you.
+        A check runs as soon as you submit (the same check as **Add a look…** in the studio), then a person looks at it.
+        Only JSON and GLSL, no JavaScript. Read the rules in the [README](../blob/main/README.md#the-rules).
+  - type: input
+    id: name
+    attributes:
+      label: Name of the look
+      placeholder: Paper Dahlia
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: Your name (as it should appear with the look)
+      placeholder: Biniru Projects
+    validations:
+      required: true
+  - type: dropdown
+    id: license
+    attributes:
+      label: Licence
+      description: Everyone may use and share every community look. Choose the licence that is in your look.json.
+      options:
+        - MIT
+        - CC0-1.0
+        - CC-BY-4.0
+    validations:
+      required: true
+  - type: upload
+    id: zip
+    attributes:
+      label: The look (.zip)
+      description: The zip with look.json, its .glsl files and the licence text. In the studio, Share with the community… saves it.
+    validations:
+      required: true
+      accept: ".zip"
+  - type: upload
+    id: screenshot
+    attributes:
+      label: A screenshot (optional)
+      description: How it looks in a lyric video. We make the preview for the gallery ourselves.
+    validations:
+      required: false
+      accept: ".png,.jpg,.jpeg,.webp"
+  - type: input
+    id: update
+    attributes:
+      label: Update of your own look
+      description: Is this a new version of a look you shared before? Write its folder name here (like paper-dahlia), otherwise "No".
+      value: "No"
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: The rules
+      options:
+        - label: I made this look myself (alone or with an AI assistant). No code is copied from Shadertoy or anywhere else.
+          required: true
+        - label: It has no brand names, logos or real people in it, and nothing hateful or sexual.
+          required: true
+        - label: Everyone may use it, share it and change it under the licence above.
+          required: true

@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "name": "Pick Highway",
+  "author": "Biniru Projects",
+  "license": "MIT",
+  "version": "1.0",
+  "note": "Glowing guitar picks race down a fretboard on a live stage and burst on the strike line",
+  "palettes": {
+    "verse": ["#07060f", "#23145a", "#f5f7ff", "#22d8ff"],
+    "chorus": ["#12040f", "#6a1048", "#ffffff", "#ff4a8a"]
+  },
+  "palette_by_style": [
+    {
+      "match": ["metal", "hardcore", "punk"],
+      "verse": ["#0a0606", "#4a1010", "#fff4ee", "#ff5a2a"],
+      "chorus": ["#140404", "#7a1408", "#ffffff", "#ffb020"]
+    }
+  ],
+  "palette_change": "cut",
+  "bitrate": "normal",
+  "layers": [
+    { "type": "background", "shader": "highway.glsl" },
+    { "type": "particles", "count": 9000, "trail": 0.35, "size": 0.9, "dust": 0.25, "flow": 0.5, "burst": 1.2, "ring": true },
+    {
+      "type": "typography",
+      "style": "lines",
+      "font": "anton",
+      "upper": true,
+      "size": 1.05,
+      "chorus_scale": 1.15,
+      "position": "center",
+      "enter": "slam",
+      "shadow": 0.5,
+      "fill": "flat",
+      "upcoming": { "color": 2, "alpha": 0.5, "glow": 0.0, "scale": 1.0 },
+      "sung": { "color": 2, "alpha": 1.0, "glow": 0.0, "scale": 1.0 },
+      "active": { "color": 3, "alpha": 1.0, "glow": 0.7, "scale": 1.2, "hold": 1.05 }
+    },
+    { "type": "camera", "punch": 0.5, "breath": 0.25, "sway": 0.2, "tilt": 0, "tilt3d": 0.2 },
+    { "type": "post", "shader": "stage-glow.glsl", "amount": 0.6 }
+  ]
+}
