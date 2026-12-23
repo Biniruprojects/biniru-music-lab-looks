@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "name": "Share Test",
+  "author": "Biniru Projects",
+  "license": "MIT",
+  "version": "1.0",
+  "note": "A test of sharing: a soft blue glow that breathes with the bass",
+  "palettes": {
+    "verse": [
+      "#05070f",
+      "#16306a",
+      "#f2f6ff",
+      "#5ac8ff"
+    ],
+    "chorus": [
+      "#0a0512",
+      "#3a1a6a",
+      "#ffffff",
+      "#c48aff"
+    ]
+  },
+  "layers": [
+    {
+      "type": "background",
+      "shader": "glow.glsl"
+    },
+    {
+      "type": "typography",
+      "style": "lines",
+      "position": "center"
+    }
+  ]
+}
