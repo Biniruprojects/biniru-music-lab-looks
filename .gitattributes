@@ -1,0 +1,8 @@
+# Text files keep LF on every PC: the zips in dist/ are built from them and their sha256 is in index.json, so a
+# Windows checkout must give the same bytes as GitHub's own machines.
+* text=auto eol=lf
+*.zip binary
+*.webp binary
+*.png binary
+*.jpg binary
+*.mp4 binary
