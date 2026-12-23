@@ -39,9 +39,21 @@ def community_keys() -> set:
 
 
 def look_files(folder: str) -> list:
-    """The files of a look that go into its zip: look.json, its shaders, a licence or readme. Never the preview."""
+    """The files of a look that go into its zip: look.json, its shaders, a licence or readme. Never the preview, never
+    a link (review 23 Dec, M2: a readme.md that links to ../../.git/config would publish the job's token)."""
     return sorted(f for f in os.listdir(folder) if f not in PREVIEWS and f != COMMUNITY
-                  and os.path.isfile(os.path.join(folder, f)))
+                  and os.path.isfile(os.path.join(folder, f)) and not os.path.islink(os.path.join(folder, f)))
+
+
+def plain_files(looks, folder: str) -> None:
+    """A look folder holds only plain files with the names the studio takes (plus the preview and community.json):
+    no links, no folders, nothing else. LookError says which one is not."""
+    for f in sorted(os.listdir(folder)):
+        p = os.path.join(folder, f)
+        if os.path.islink(p) or not os.path.isfile(p):
+            raise looks.LookError(f'"{f}" is a link or a folder: a look holds only plain files.')
+        if f not in PREVIEWS and f != COMMUNITY and not looks.ZIP_NAME_RE.match(f.lower()):  # the studio: lower case
+            raise looks.LookError(f'"{f}" may not be in a look: only look.json, .glsl files and a licence or readme.')
 
 
 SUGGEST = ("Dusk", "Bloom", "Drift", "Glow", "Echo", "Haze", "Tide", "Nova")  # a word added: another look, not a "2"
@@ -116,6 +128,9 @@ def check_folder(looks, folder: str) -> dict:
     """A look folder in this repository, checked as the studio checks a look, and as its Add does: not the folder or
     the name of one of the studio's own looks (the studio would refuse to add it)."""
     key = os.path.basename(os.path.normpath(folder))
+    if os.path.islink(os.path.normpath(folder)):
+        raise looks.LookError(f'"{key}" is a link: a look is a plain folder.')
+    plain_files(looks, folder)
     look = looks.check(folder, key)
     if os.path.isdir(os.path.join(looks.BUILT_IN, key)):
         raise looks.LookError(f'The studio has a look called "{key}" already: give your look\'s folder another name.')

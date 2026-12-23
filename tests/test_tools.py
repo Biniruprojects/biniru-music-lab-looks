@@ -185,6 +185,39 @@ class CheckTest(Repo):
         self.assertTrue(lines[2].startswith("NO") and "belongs to a look of the studio" in lines[2], lines[2])
         self.assertTrue(lines[3].startswith("OK"), lines[3])
 
+    def test_alleen_gewone_bestanden_in_een_lookmap(self):
+        """Review 23 Dec, M2: publish zette elk bestand van een map in de zip, ook ongekeurde en links (een readme.md als
+        link naar ../../.git/config publiceerde de token van de job). Nu weigert de keuring ze, en de zip neemt ze nooit."""
+        folder = self.add_look("odd-files")
+        with open(os.path.join(folder, "notes.exe"), "wb") as f:
+            f.write(b"MZ")
+        with self.assertRaises(LOOKS.LookError) as e:
+            lookcheck.check_folder(LOOKS, folder)
+        self.assertIn("notes.exe", str(e.exception))
+        os.remove(os.path.join(folder, "notes.exe"))
+        os.makedirs(os.path.join(folder, "sub"))
+        with self.assertRaises(LOOKS.LookError):
+            lookcheck.check_folder(LOOKS, folder)
+        os.rmdir(os.path.join(folder, "sub"))
+        with open(os.path.join(folder, "LICENSE.txt"), "w") as f:  # as the real looks have it: upper case is fine
+            f.write("MIT License\n")
+        self.assertEqual(lookcheck.check_folder(LOOKS, folder)["key"], "odd-files")
+        secret = os.path.join(self.tmp, "secret.txt")
+        with open(secret, "w") as f:
+            f.write("token")
+        try:
+            os.symlink(secret, os.path.join(folder, "readme.md"))
+        except OSError:
+            self.skipTest("no rights to make a link on this PC")  # Windows without developer mode
+        self.assertNotIn("readme.md", lookcheck.look_files(folder))
+        with self.assertRaises(LOOKS.LookError):
+            lookcheck.check_folder(LOOKS, folder)
+
+    def test_namen_in_de_woorden_van_de_bot(self):
+        """Review L2: wat een inzender schrijft, staat in het commentaar van de bot als code, nooit als markdown."""
+        self.assertEqual(submission.code("[x](https://evil.example) @someone `y`"),
+                         "`[x](https://evil.example) @someone 'y'`")
+
     def test_te_grote_download(self):
         class Big:
             def __init__(self, *a, **k): pass

@@ -28,6 +28,11 @@ def gh(*args: str, data: str = "") -> str:
     return out.stdout
 
 
+def code(text: str) -> str:
+    """A name from a submission in the bot's own words: as code, so it is shown, never read as markdown (review L2)."""
+    return "`" + str(text).replace("`", "'").replace("\n", " ") + "`"
+
+
 def label(issue: int, *args: str) -> None:
     """Labels are a help, not a must: a label that is not there (yet) is no reason to stop."""
     subprocess.run(["gh", "issue", "edit", str(issue), *args], capture_output=True, text=True)
@@ -76,7 +81,7 @@ def accept(look: dict, folder: str, issue: int, submitter: str) -> str:
     git("-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
         "commit", "-m", f"Look: {look['name']} ({key}) from #{issue}")
     git("push", "origin", branch)
-    body = (f"From #{issue} by @{submitter}. Biniru Music Lab's own check passed: “{look['name']}” by {look['author']}, "
+    body = (f"From #{issue} by @{submitter}. Biniru Music Lab's own check passed: {code(look['name'])} by {code(look['author'])}, "
             f"{look['license']}, version {look['version']}.\n\nBefore merging: look at the preview, the name (no brands "
             "or real people), and whether the code looks copied. Merging publishes it.\n\nCloses #" + str(issue))
     return gh("pr", "create", "--head", branch, "--title", f"Look: {look['name']}", "--body", body,
@@ -105,8 +110,11 @@ def main() -> int:
         look, folder = judge(looks, zip_path, fields, a.submitter)
     except (looks.LookError, ValueError, OSError) as e:
         label(a.issue, "--add-label", "needs changes")
-        say(f"Biniru Music Lab would not add this look:\n\n> {e}\n\nMade with AI? Paste this message into the "
-            "assistant, ask for a new zip, then edit the issue and drag the new zip in. I check it again.")
+        # review 23 Dec, L2: the message can hold file names from the zip; in a code block they stay plain text (no
+        # links, no @mentions in the bot's voice)
+        msg = str(e).replace("`", "'")
+        say(f"Biniru Music Lab would not add this look:\n\n```text\n{msg}\n```\n\nMade with AI? Paste this message "
+            "into the assistant, ask for a new zip, then edit the issue and drag the new zip in. I check it again.")
         shutil.rmtree(tmp, ignore_errors=True)
         return 0
     try:
@@ -116,7 +124,7 @@ def main() -> int:
         shutil.rmtree(os.path.dirname(folder), ignore_errors=True)
     label(a.issue, "--remove-label", "needs changes")
     label(a.issue, "--add-label", "checked")
-    say(f"Thank you! The look passed the studio's check: “{look['name']}”. It is waiting for a person to look at it: "
+    say(f"Thank you! The look passed the studio's check: {code(look['name'])}. It is waiting for a person to look at it: "
         f"{pr}")
     return 0
 

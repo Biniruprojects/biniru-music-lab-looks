@@ -10,6 +10,7 @@ on:
 
 env:
   MUSICLAB_REF: v1.2.0
+  MUSICLAB_SHA: 177e100d6757ef462ad55e460fdbe771ce5c6933  # its commit (review L6)
 
 permissions:
   contents: write
@@ -24,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Biniru Music Lab (for its check)
-        run: git clone --depth 1 --branch "$MUSICLAB_REF" https://github.com/Biniruprojects/biniru-music-lab studio
+        run: git init -q studio && git -C studio fetch -q --depth 1 https://github.com/Biniruprojects/biniru-music-lab "$MUSICLAB_SHA" && git -C studio checkout -q FETCH_HEAD
       - name: dist/ and index.json
         run: python tools/build_index.py --studio studio
       - name: Save them
