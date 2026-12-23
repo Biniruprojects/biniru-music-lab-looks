@@ -165,6 +165,8 @@ class IndexTest(Repo):
         self.assertEqual(e["preview"], "looks/a-look/preview.webp")
         with zipfile.ZipFile(zp) as z:  # the preview and community.json stay out of the zip
             self.assertEqual(sorted(z.namelist()), ["a-look/bg.glsl", "a-look/look.json"])
+            # the same bytes on every PC: Python marks a zip made on Windows with 0, on GitHub's machines with 3
+            self.assertEqual({i.create_system for i in z.infolist()}, {3})
         first = lookcheck.sha256(zp)
         build_index.build()
         self.assertEqual(lookcheck.sha256(zp), first)  # always the same bytes

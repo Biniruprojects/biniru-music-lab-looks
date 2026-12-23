@@ -77,6 +77,7 @@ def build_zip(folder: str, dest: str) -> str:
         for name in look_files(folder):
             info = zipfile.ZipInfo(f"{key}/{name}", ZIP_DATE)
             info.compress_type = zipfile.ZIP_DEFLATED
+            info.create_system = 3  # "made on Unix": Python writes 0 on Windows, so the bytes (and sha256) differed
             info.external_attr = 0o644 << 16
             with open(os.path.join(folder, name), "rb") as f:
                 z.writestr(info, f.read())
