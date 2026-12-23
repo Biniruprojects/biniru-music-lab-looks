@@ -2,6 +2,7 @@
 
   MUSICLAB_STUDIO=<biniru-music-lab> python -m unittest discover -s tests
 """
+import io
 import json
 import os
 import shutil
@@ -15,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "tools"))
 
 import build_index  # noqa: E402
+import check_look  # noqa: E402
 import lookcheck  # noqa: E402
 import submission  # noqa: E402
 
@@ -134,12 +136,54 @@ class CheckTest(Repo):
         path = make_zip(os.path.join(self.tmp, "e.zip"))
         with self.assertRaises(LOOKS.LookError) as e:
             submission.judge(LOOKS, path, {submission.UPDATE_FIELD: "No"}, "someone")
-        self.assertIn("community look called", str(e.exception))
+        self.assertIn('community look in the folder "test-glow"', str(e.exception))
+        self.assertIn('"Test Glow Dusk" and test-glow-dusk', str(e.exception))  # a free name to use
         with self.assertRaises(LOOKS.LookError):  # someone else may not take it over
             submission.judge(LOOKS, path, {submission.UPDATE_FIELD: "test-glow"}, "other-user")
         look, folder = submission.judge(LOOKS, path, {submission.UPDATE_FIELD: "test-glow"}, "someone")
         self.addCleanup(shutil.rmtree, os.path.dirname(folder), True)
         self.assertEqual(look["key"], "test-glow")
+
+    def test_dezelfde_naam_in_een_andere_map(self):
+        """23 Dec: a name that is taken. The name people see counts too, compared as the studio compares names,
+        and the answer suggests a name that is free (a word added, not a "2")."""
+        self.add_look("test-glow")
+        self.add_look("test-glow-dusk", name="Test Glow Dusk")  # the first suggestion is taken: the next one
+        path = make_zip(os.path.join(self.tmp, "f.zip"), key="my-glow", look=dict(GOOD, name="TEST glow"))
+        with self.assertRaises(LOOKS.LookError) as e:
+            submission.judge(LOOKS, path, {submission.UPDATE_FIELD: "No"}, "someone")
+        msg = str(e.exception)
+        self.assertIn('community look named "TEST glow" already (folder test-glow)', msg)
+        self.assertIn('"TEST glow Bloom" and test-glow-bloom', msg)
+        free = make_zip(os.path.join(self.tmp, "g.zip"), key="test-glow-bloom", look=dict(GOOD, name="TEST glow Bloom"))
+        look, folder = submission.judge(LOOKS, free, {submission.UPDATE_FIELD: "No"}, "someone")  # and it is free
+        self.addCleanup(shutil.rmtree, os.path.dirname(folder), True)
+        self.assertEqual(look["key"], "test-glow-bloom")
+
+    def test_een_update_mag_zijn_eigen_naam_houden_maar_geen_andere_nemen(self):
+        self.add_look("test-glow", submitter="someone")
+        self.add_look("other-look", name="Other Look")
+        mine = make_zip(os.path.join(self.tmp, "h.zip"), look=dict(GOOD, version="1.1"))
+        look, folder = submission.judge(LOOKS, mine, {submission.UPDATE_FIELD: "test-glow"}, "someone")
+        self.addCleanup(shutil.rmtree, os.path.dirname(folder), True)
+        taking = make_zip(os.path.join(self.tmp, "i.zip"), look=dict(GOOD, name="Other Look", version="1.2"))
+        with self.assertRaises(LOOKS.LookError):
+            submission.judge(LOOKS, taking, {submission.UPDATE_FIELD: "test-glow"}, "someone")
+
+    def test_een_pull_request_met_een_naam_die_al_bestaat(self):
+        self.add_look("test-glow")
+        copy = self.add_look("glow-copy", name="Test Glow")
+        own = self.add_look("neon-grid", name="Fine Name")  # a folder of the studio's own looks
+        plain = self.add_look("plain-copy", name="Plain")  # a name of the studio's own looks
+        unique = self.add_look("unique-one", name="Unique One")  # on main already: its own name is no clash
+        argv = ["check_look.py", copy, own, plain, unique]
+        with mock.patch("sys.stdout", new=io.StringIO()) as out, mock.patch.object(sys, "argv", argv):
+            self.assertEqual(check_look.main(), 1)
+        lines = out.getvalue().splitlines()
+        self.assertTrue(lines[0].startswith("NO") and "community look named" in lines[0], lines[0])
+        self.assertTrue(lines[1].startswith("NO") and "studio has a look" in lines[1], lines[1])
+        self.assertTrue(lines[2].startswith("NO") and "belongs to a look of the studio" in lines[2], lines[2])
+        self.assertTrue(lines[3].startswith("OK"), lines[3])
 
     def test_te_grote_download(self):
         class Big:

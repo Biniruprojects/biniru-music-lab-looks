@@ -7,6 +7,7 @@ Prints what is wrong in the studio's own words; exit code 1 when a look is refus
 for pull requests (it runs this file from the main branch, never from the pull request itself).
 """
 import argparse
+import os
 import shutil
 import sys
 
@@ -27,6 +28,11 @@ def main() -> int:
                 shutil.rmtree(folder, ignore_errors=True)
             else:
                 look = lookcheck.check_folder(looks, path)
+                key = os.path.basename(os.path.normpath(path))  # the same folder on main = an update of that look
+                clash = lookcheck.name_clash(looks, key, look["name"], lookcheck.community_keys(), may_replace=key,
+                                             form=False)
+                if clash:
+                    raise looks.LookError(clash)
             print(f"OK   {path}: “{look['name']}” by {look['author']}, {look['license']}, version {look['version']}")
         except looks.LookError as e:
             bad += 1

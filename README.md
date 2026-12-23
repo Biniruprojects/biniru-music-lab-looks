@@ -41,7 +41,8 @@ the form's field *Update of your own look*.
 - **No brand names, logos or real people.** A look in the style of a rhythm game is fine; the name of that game is not.
 - **Nothing hateful, sexual or meant to hurt.**
 - **A name that is still free:** not one of the studio's own looks (plain, kinetic-type, particle-words, neon-grid,
-  tunnel-flight, liquid-dream) and not one already here.
+  tunnel-flight, liquid-dream) and not one already here. Both the folder name and the name people see count
+  ("Paper Dahlia" and "paper dahlia" are the same). Taken? The check suggests one that is free.
 
 Something wrong with a look here? **Issues › New issue › Report a look.** We take it out of the list; people who already
 added it keep their copy.

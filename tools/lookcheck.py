@@ -44,17 +44,66 @@ def look_files(folder: str) -> list:
                   and os.path.isfile(os.path.join(folder, f)))
 
 
+SUGGEST = ("Dusk", "Bloom", "Drift", "Glow", "Echo", "Haze", "Tide", "Nova")  # a word added: another look, not a "2"
+MAX_NAME = 40  # the studio and the list show at most this much of a name
+
+
+def community_names(looks, keys: set) -> dict:
+    """{name as the studio compares names: key} of these community looks."""
+    out = {}
+    for key in keys:
+        name = (read_json(os.path.join(LOOKS, key, "look.json"), {}) or {}).get("name")
+        if isinstance(name, str):
+            out[looks._same(name)] = key
+    return out
+
+
+def free_name(looks, name: str, keys: set, names: set) -> tuple:
+    """(name, folder) still free everywhere, to suggest when a name is taken: the name with one word added.
+    ("", "") when none of the words fits."""
+    studio = looks.studio_names()
+    for word in SUGGEST:
+        new = f"{name[:MAX_NAME - len(word) - 1].rstrip()} {word}"
+        key = looks._slug(new)
+        if (looks.KEY_RE.match(key) and key not in keys and not os.path.isdir(os.path.join(looks.BUILT_IN, key))
+                and looks._same(new) not in names and looks._same(new) not in studio):
+            return new, key
+    return "", ""
+
+
+def name_clash(looks, key: str, name: str, taken: set, may_replace: str = "", form: bool = True) -> str:
+    """What is wrong when another community look has this folder or this name ("" = both free). Names are compared
+    as the studio compares them: "Paper Dahlia" and " PAPER dahlia" are the same. may_replace = the look this one may
+    update (its own folder and name do not count). The studio's own looks are refused by the studio's check itself."""
+    keys = set(taken) - {may_replace}
+    names = community_names(looks, keys)
+    if key in keys:
+        what = f'There is a community look in the folder "{key}" already'
+    elif looks._same(name) in names:
+        what = f'There is a community look named "{name}" already (folder {names[looks._same(name)]})'
+    else:
+        return ""
+    new, new_key = free_name(looks, name, keys | {key}, set(names))
+    how = "change \"name\" in look.json and the folder's name"
+    if new:
+        how += f' (for example to "{new}" and {new_key}, or a name you like better)'
+    update = ('Is it a new version of your own look? Then write its folder name in the form\'s field "Update of your '
+              'own look".' if form else "Is it a new version of a look here? Then change that look's own folder.")
+    return f"{what}. Give your look a name of its own: {how}. {update}"
+
+
 def check_zip(looks, path: str, taken: set = frozenset(), may_replace: str = "") -> tuple:
     """(look, folder with its files) for a submitted zip: unpacked and checked exactly as "Add a look…" in the studio
-    does it, plus: the name is not taken by another community look (may_replace = the key this submission may update).
-    LookError says what is wrong, in the studio's own words. The folder is a temporary copy: remove it when done."""
+    does it, plus: its folder and its name are not taken by another community look (may_replace = the key this
+    submission may update). LookError says what is wrong, in the studio's own words, with a free name to use. The
+    folder is a temporary copy: remove it when done."""
     lib = tempfile.mkdtemp(prefix="look-check-")
     try:
         look = looks.import_zip(path, lib)
         key = look["key"]
-        if key in taken and key != may_replace:
-            raise looks.LookError(f'There is a community look called "{key}" already: give your look\'s folder '
-                                  'another name (or, to update your own look, say so in the form).')
+        clash = name_clash(looks, key, look["name"], taken, may_replace)
+        if clash:
+            raise looks.LookError(clash)
         out = tempfile.mkdtemp(prefix="look-")
         folder = os.path.join(out, key)
         shutil.copytree(os.path.join(looks.own_folder(lib), key), folder)
@@ -64,8 +113,15 @@ def check_zip(looks, path: str, taken: set = frozenset(), may_replace: str = "")
 
 
 def check_folder(looks, folder: str) -> dict:
-    """A look folder in this repository, checked as the studio checks a look."""
-    return looks.check(folder, os.path.basename(os.path.normpath(folder)))
+    """A look folder in this repository, checked as the studio checks a look, and as its Add does: not the folder or
+    the name of one of the studio's own looks (the studio would refuse to add it)."""
+    key = os.path.basename(os.path.normpath(folder))
+    look = looks.check(folder, key)
+    if os.path.isdir(os.path.join(looks.BUILT_IN, key)):
+        raise looks.LookError(f'The studio has a look called "{key}" already: give your look\'s folder another name.')
+    if looks._same(look["name"]) in looks.studio_names():
+        raise looks.LookError("That name belongs to a look of the studio: give your look another name.")
+    return look
 
 
 def build_zip(folder: str, dest: str) -> str:
