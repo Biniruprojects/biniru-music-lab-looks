@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 env:
-  MUSICLAB_REF: v1.1.1
+  MUSICLAB_REF: v1.2.0
 
 permissions:
   contents: write

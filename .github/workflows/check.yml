@@ -11,7 +11,7 @@ on:
     paths: ["looks/**"]
 
 env:
-  MUSICLAB_REF: v1.1.1  # the version of Biniru Music Lab whose check decides
+  MUSICLAB_REF: v1.2.0  # the version of Biniru Music Lab whose check decides
 
 jobs:
   form:
