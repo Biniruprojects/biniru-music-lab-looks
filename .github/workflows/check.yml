@@ -11,8 +11,8 @@ on:
     paths: ["looks/**"]
 
 env:
-  MUSICLAB_REF: v1.2.0  # the version of Biniru Music Lab whose check decides
-  MUSICLAB_SHA: 177e100d6757ef462ad55e460fdbe771ce5c6933  # its commit: a tag can be moved, a commit cannot (review L6)
+  MUSICLAB_REF: v1.2.1  # the version of Biniru Music Lab whose check decides
+  MUSICLAB_SHA: 55578c31c4532556b36ee1f2207fd08f00844a9a  # its commit: a tag can be moved, a commit cannot (review L6)
 
 jobs:
   form:

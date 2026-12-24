@@ -9,8 +9,8 @@ on:
   workflow_dispatch:
 
 env:
-  MUSICLAB_REF: v1.2.0
-  MUSICLAB_SHA: 177e100d6757ef462ad55e460fdbe771ce5c6933  # its commit (review L6)
+  MUSICLAB_REF: v1.2.1
+  MUSICLAB_SHA: 55578c31c4532556b36ee1f2207fd08f00844a9a  # its commit (review L6)
 
 permissions:
   contents: write
